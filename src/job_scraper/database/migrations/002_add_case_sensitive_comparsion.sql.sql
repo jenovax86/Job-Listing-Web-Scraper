@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX IF NOT EXISTS idx_skills_name
+ON skills(name COLLATE NOCASE);

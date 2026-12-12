@@ -9,7 +9,7 @@ __pycache__/
 # Distribution / packaging
 .Python
 build/
-src/data/
+src/job_scraper/data/
 develop-eggs/
 dist/
 downloads/
