@@ -1,9 +1,8 @@
 import sqlite3
-from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
-from src.job_scraper.constants import DB_PATH, SQL_DIR
+from job_scraper.constants import DB_PATH, SQL_DIR
 
 
 @dataclass(frozen=True)

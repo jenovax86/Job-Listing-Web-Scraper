@@ -1,8 +1,8 @@
 import sqlite3
 from contextlib import closing
 
-from src.job_scraper.constants import SQL_DIR
-from src.job_scraper.database.connection import Database
+from job_scraper.constants import SQL_DIR
+from job_scraper.database.connection import Database
 
 
 
