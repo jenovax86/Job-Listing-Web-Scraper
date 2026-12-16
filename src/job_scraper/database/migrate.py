@@ -5,7 +5,6 @@ from job_scraper.constants import SQL_DIR
 from job_scraper.database.connection import Database
 
 
-
 class MigrationError(Exception):
     """"""
 
@@ -57,7 +56,7 @@ class MigrationRunner:
                             COMMIT;
                         """)
         except sqlite3.Error as error:
-            if connection.in_transaction():
+            if connection.in_transaction:
                 connection.rollback()
 
             raise MigrationError(
@@ -66,21 +65,21 @@ class MigrationRunner:
 
     def migrate(self):
         migrations = self._get_migrations()
-        for version, path in migrations:
-            with closing(self._database.connect()) as connection:
-                self._create_migration_table(connection)
-                for version, path in migrations:
-                    if self._is_applied(connection, version):
-                        continue
-                    self._apply_migration(connection, version, path)
-                    print(f"Applied migration: {path.name}")
+        with closing(self._database.connect()) as connection:
+            self._create_migration_table(connection)
+            for version, path in migrations:
+                if self._is_applied(connection, version):
+                    continue
+                self._apply_migration(connection, version, path)
+                print(f"Applied migration: {path.name}")
 
-            print("Database migrations completed.")
+        print("Database migrations completed.")
 
 
 def main():
     migration = MigrationRunner()
     migration.migrate()
+
 
 if __name__ == "__main__":
     main()
