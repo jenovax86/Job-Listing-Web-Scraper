@@ -1,0 +1,1 @@
+ALTER TABLE jobs ADD COLUMN details_scrapped_at TEXT DEFAULT NULL;
