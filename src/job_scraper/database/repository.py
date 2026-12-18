@@ -139,7 +139,7 @@ class Repository:
                     description = ?,
                     working_schedule = ?,
                     employment_type = ?,
-                    details_scraped_at = CURRENT_TIMESTAMP
+                    details_scrapped_at = CURRENT_TIMESTAMP
                     WHERE id = ?
                 """, (job.salary, job.description, job.working_schedule, job.employment_type, job_id),)
                 self._save_job_skills(connection, job_id, job.skills)
