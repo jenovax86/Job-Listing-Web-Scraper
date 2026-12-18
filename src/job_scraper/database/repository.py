@@ -153,7 +153,7 @@ class Repository:
                 location,
                 posted_at
             FROM jobs
-            WHERE details_scraped_at IS NULL
+            WHERE details_scrapped_at IS NULL
             ORDER BY id
         """
 
