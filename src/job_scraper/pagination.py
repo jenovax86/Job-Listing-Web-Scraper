@@ -1,9 +1,12 @@
+import logging
+
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 
 from job_scraper.browser import Browser
 from job_scraper.constants import PAGE_QUERY_PARAM
 
+logger = logging.getLogger(__name__)
 
 class JobPagination:
     JOB_CARDS_LOCATOR = (
@@ -57,13 +60,13 @@ class JobPagination:
 
         url = f"{self._url}?{PAGE_QUERY_PARAM}={page_number}"
 
-        print(f"Requested page: {page_number}")
-        print(f"Navigating to: {url}")
+        logger.info(f"Requested page: {page_number}")
+        logger.info(f"Navigating to: {url}")
 
         self._browser.driver.get(url)
 
-        print(f"Current URL: {self._browser.driver.current_url}")
-        print(f"Page title: {self._browser.driver.title}")
+        logger.info(f"Current URL: {self._browser.driver.current_url}")
+        logger.info(f"Page title: {self._browser.driver.title}")
 
         self._browser.wait.until(
             EC.presence_of_all_elements_located(
@@ -81,10 +84,12 @@ class JobPagination:
 
         active_page = self._get_active_page_number()
 
-        print(f"Requested page: {page_number}")
-        print(f"Actual page: {active_page}")
+        logger.info(f"Requested page: {page_number}")
+        logger.info(f"Actual page: {active_page}")
 
         if active_page != page_number:
+            logger.warning(
+                f"Actual page: {active_page} != Page number: {page_number}")
             raise RuntimeError(
                 f"Expected page {page_number}, "
                 f"but received page {active_page}"

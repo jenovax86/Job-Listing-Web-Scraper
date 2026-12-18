@@ -1,8 +1,12 @@
+import logging
+
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 
 from job_scraper.browser import Browser
 from job_scraper.models import Job, SkillRequirement
+
+logger = logging.getLogger(__name__)
 
 
 class JobExtractor:
@@ -74,6 +78,7 @@ class JobExtractor:
             """)
         jobs = []
         for card in cards:
+            logger.info(f"{card['title']}: {card['url']}")
             if not card['title'] or not card['url']:
                 continue
             jobs.append(Job(
@@ -83,6 +88,7 @@ class JobExtractor:
                 location=card['location'],
                 posted_at=card['posted_at'],
             ))
+
         return jobs
 
     def _get_optional_text(self, locator: tuple[str, str]) -> str | None:
