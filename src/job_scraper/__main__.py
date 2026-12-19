@@ -11,9 +11,12 @@ def main():
     logger.info("Starting Job Scraper")
     scraper = JobScraper("https://jobvision.ir/jobs")
     scraper.open()
-    scraper.scrape_jobs()
-    scraper.scrape_job_details()
-    scraper.close()
+
+    try:
+        scraper.scrape_jobs()
+        scraper.scrape_job_details()
+    finally:
+        scraper.close()
     logger.info("Finished Job Scraper")
 
 

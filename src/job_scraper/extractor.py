@@ -17,13 +17,8 @@ class JobExtractor:
 
     SKILLS_LOCATOR = (
         By.CSS_SELECTOR,
-        "span.jvt-inline-block.jvt-bg-white.text-black"
-        ".jvt-border.jvt-border-black.jvt-rounded.jvt-px-2"
-    )
-
-    DESCRIPTION_LOCATOR = (
-        By.CSS_SELECTOR,
-        '[dir="ltr"]'
+        "span.jvt-inline-block.jvt-bg-white.jvt-text-black"
+        ".jvt-border.jvt-border-black.jvt-rounded.jvt-px-2",
     )
     BODY_LOCATOR = (
         By.TAG_NAME,
@@ -99,41 +94,57 @@ class JobExtractor:
         return elements[0].text.strip() or None
 
     def _get_skills(self) -> list[SkillRequirement]:
-
-        elements = self._browser.driver.find_elements(
-            *self.SKILLS_LOCATOR
-        )
-
-        return [
-            SkillRequirement(name=element.text.strip())
-            for element in elements
-            if element.text.strip()
-        ]
+        elements = self._browser.driver.find_elements(*self.SKILLS_LOCATOR)
+        names = (element.text.strip() for element in elements)
+        return [SkillRequirement(name=name) for name in names if name]
 
     def get_job_details(self, job: Job) -> Job:
-
         self._browser.open(job.url)
+        self._browser.wait.until(EC.presence_of_element_located(self.BODY_LOCATOR))
+        details = self._browser.driver.execute_script(
+            """
+            const [salary, schedule, employment, description, skills] = arguments[0];
 
-        self._browser.wait.until(
-            EC.presence_of_element_located(self.BODY_LOCATOR)
+            const text = element => element?.innerText?.trim() || null;
+            const css = selector => text(document.querySelector(selector));
+            const xpath = expression => text(document.evaluate(
+                expression,
+                document,
+                null,
+                XPathResult.FIRST_ORDERED_NODE_TYPE,
+                null
+            ).singleNodeValue);
+
+            return {
+                salary: css(salary),
+                working_schedule: xpath(schedule),
+                employment_type: xpath(employment),
+                description: css(description),
+                skills: Array.from(document.querySelectorAll(skills), text).filter(Boolean)
+            };
+            """,
+            [
+                self.SALARY_LOCATOR[1],
+                self.WORKING_SCHEDULE_LOCATOR[1],
+                self.EMPLOYMENT_TYPE_LOCATOR[1],
+                self.SKILLS_LOCATOR[1],
+            ],
         )
+        job.salary = details["salary"]
+        job.working_schedule = details["working_schedule"]
+        job.employment_type = details["employment_type"]
+        job.skills = []
+        for text in dict.fromkeys(details["skills"]):
+            name, separator, level = text.rpartition(" - ")
 
-        job.salary = self._get_optional_text(
-            self.SALARY_LOCATOR
-        )
+            if not separator:
+                name = text
+                level = ""
 
-        job.working_schedule = self._get_optional_text(
-            self.WORKING_SCHEDULE_LOCATOR
-        )
-
-        job.employment_type = self._get_optional_text(
-            self.EMPLOYMENT_TYPE_LOCATOR
-        )
-
-        job.description = self._get_optional_text(
-            self.DESCRIPTION_LOCATOR
-        )
-
-        job.skills = self._get_skills()
+            name = name.strip()
+            if name:
+                job.skills.append(
+                    SkillRequirement(name=name, level=level.strip() or None)
+                )
 
         return job

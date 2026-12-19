@@ -54,6 +54,6 @@ class JobScraper:
     def scrape_job_details(self) -> None:
         jobs = self._repository.get_pending_jobs()
         for job in jobs:
-            logger.info(f"Scraping job details for {job.id}")
+            logger.info(f"Scraping job details for {job.url}")
             updated_job = self._extractor.get_job_details(job)
             self._repository.update_job_details(updated_job)

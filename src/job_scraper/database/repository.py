@@ -12,7 +12,7 @@ class Repository:
     def _insert_jobs(self, connection, jobs: list[Job]) -> None:
         query = """
                 INSERT OR IGNORE INTO jobs ( 
-                        title, company, location, salary, working_schedule, employment_type,  description, posted_at, url) 
+                        title, company, location, salary, working_schedule, employment_type, posted_at, url) 
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ;
                 """
         values = [
@@ -23,7 +23,6 @@ class Repository:
                 job.salary,
                 job.working_schedule,
                 job.employment_type,
-                job.description,
                 job.posted_at,
                 job.url,
             )
@@ -61,7 +60,7 @@ class Repository:
         with closing(self._database.connect()) as connection:
             return connection.execute(
                 """
-                SELECT id, title, company, location, salary, working_schedule, employment_type, description, posted_at, url
+                SELECT id, title, company, location, salary, working_schedule, employment_type, posted_at, url
                 FROM jobs
                 """
             ).fetchall()
@@ -106,7 +105,7 @@ class Repository:
             """
             SELECT id
             FROM skills
-            WHERE name = ?
+            WHERE name = ? COLLATE NOCASE
             """,
             (name,),
         ).fetchone()
@@ -114,12 +113,12 @@ class Repository:
         return row[0]
 
     def _save_job_skills(self, connection: Connection,
-                        job_id: int,
-                        skills: list[SkillRequirement]) -> None:
+                         job_id: int,
+                         skills: list[SkillRequirement]) -> None:
         job_skills = []
         for skill in skills:
-            skill_id = self._get_job_id(connection, skill.name)
-            job_skills.append(job_id,skill_id, skill.level)
+            skill_id = self._get_or_create_skill(connection, skill.name, )
+            job_skills.append((job_id, skill_id, skill.level))
 
         connection.executemany(
             """
@@ -136,12 +135,11 @@ class Repository:
                     UPDATE jobs
                     SET 
                     salary = ?,
-                    description = ?,
                     working_schedule = ?,
                     employment_type = ?,
                     details_scrapped_at = CURRENT_TIMESTAMP
                     WHERE id = ?
-                """, (job.salary, job.description, job.working_schedule, job.employment_type, job_id),)
+                """, (job.salary, job.working_schedule, job.employment_type, job_id), )
                 self._save_job_skills(connection, job_id, job.skills)
 
     def get_pending_jobs(self) -> list[Job]:
@@ -161,4 +159,3 @@ class Repository:
             rows = connection.execute(query).fetchall()
 
         return [Job(**dict(row)) for row in rows]
-
