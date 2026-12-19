@@ -1,3 +1,4 @@
+import logging
 import sqlite3
 from contextlib import closing
 
@@ -8,6 +9,7 @@ from job_scraper.database.connection import Database
 class MigrationError(Exception):
     """"""
 
+logger = logging.getLogger(__name__)
 
 class MigrationRunner:
     def __init__(self, database: Database | None = None):
@@ -71,9 +73,9 @@ class MigrationRunner:
                 if self._is_applied(connection, version):
                     continue
                 self._apply_migration(connection, version, path)
-                print(f"Applied migration: {path.name}")
+                logger.info(f"Applied migration: {path.name}")
 
-        print("Database migrations completed.")
+        logger.info("Database migrations completed.")
 
 
 def main():
