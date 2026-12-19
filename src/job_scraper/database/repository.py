@@ -13,7 +13,7 @@ class Repository:
         query = """
                 INSERT OR IGNORE INTO jobs ( 
                         title, company, location, salary, working_schedule, employment_type, posted_at, url) 
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ;
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?) ;
                 """
         values = [
             (
