@@ -18,7 +18,7 @@ class JobExtractor:
     SKILLS_LOCATOR = (
         By.CSS_SELECTOR,
         "span.jvt-inline-block.jvt-bg-white.jvt-text-black"
-        ".jvt-border.jvt-border-black.jvt-rounded.jvt-px-2",
+        ".jvt-border.jvt-border-black.jvt-rounded",
     )
     BODY_LOCATOR = (
         By.TAG_NAME,
@@ -103,7 +103,7 @@ class JobExtractor:
         self._browser.wait.until(EC.presence_of_element_located(self.BODY_LOCATOR))
         details = self._browser.driver.execute_script(
             """
-            const [salary, schedule, employment, description, skills] = arguments[0];
+            const [salary, schedule, employment, skills] = arguments[0];
 
             const text = element => element?.innerText?.trim() || null;
             const css = selector => text(document.querySelector(selector));
@@ -119,7 +119,6 @@ class JobExtractor:
                 salary: css(salary),
                 working_schedule: xpath(schedule),
                 employment_type: xpath(employment),
-                description: css(description),
                 skills: Array.from(document.querySelectorAll(skills), text).filter(Boolean)
             };
             """,
@@ -146,5 +145,5 @@ class JobExtractor:
                 job.skills.append(
                     SkillRequirement(name=name, level=level.strip() or None)
                 )
-
+        logger.info("Raw skills for %s: %r", job.url, details["skills"])
         return job
