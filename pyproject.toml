@@ -3,15 +3,21 @@ name = "job-listing-web-scraper"
 version = "0.1.0"
 description = ""
 authors = [
-    {name = "jenovax86",email = "shruzvn@gmail.com"}
+    { name = "jenovax86", email = "shruzvn@gmail.com" }
 ]
 requires-python = ">=3.11"
 dependencies = [
     "selenium (>=4.54.0,<5.0.0)",
-    "chromedriver-py (==158.0.8127.91)"
+    "chromedriver-py (==158.0.8127.91)",
+    "streamlit (>=1.69.0,<2.0.0)",
+    "streamlit-aggrid (>=1.2.1.post2,<2.0.0)"
 ]
 
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+[tool.poetry]
+packages = [
+    { include = "job_scraper", from = "src" }
+]
